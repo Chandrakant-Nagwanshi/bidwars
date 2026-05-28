@@ -3,8 +3,10 @@
 @theme {
   --font-sans: var(--font-outfit), sans-serif;
   --font-display: var(--font-space-grotesk), sans-serif;
+
   --animate-pulse-slow: pulse-slow 8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
   --animate-float: float 12s ease-in-out infinite;
+  --animate-shimmer: shimmer 2.5s linear infinite;
 
   @keyframes pulse-slow {
     0%, 100% { opacity: 0.15; transform: scale(1); }
@@ -13,6 +15,10 @@
   @keyframes float {
     0%, 100% { transform: translateY(0) translateX(0); }
     50%      { transform: translateY(-30px) translateX(20px); }
+  }
+  @keyframes shimmer {
+    0%   { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
   }
 }
 
@@ -30,6 +36,7 @@ body {
   overflow-x: hidden;
 }
 
+/* Mesh gradient — radial overlay used on hero backgrounds */
 .mesh-gradient {
   position: absolute; inset: 0;
   background:
@@ -41,6 +48,16 @@ body {
   z-index: 0;
 }
 
+/* Subtle film grain — adds texture without much paint cost */
+.noise-overlay {
+  position: absolute; inset: 0;
+  pointer-events: none;
+  opacity: 0.04;
+  z-index: 1;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' /%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Glass card — uses backdrop-filter; use sparingly on dense pages */
 .glass {
   background: rgba(18, 18, 21, 0.55);
   backdrop-filter: blur(20px);
@@ -48,6 +65,19 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
+/* Solid panel — same visual register as .glass without backdrop-filter cost */
+.panel {
+  background: rgba(20, 20, 24, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Section dividers */
+.section-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+}
+
+/* Gradient text used in headlines */
 .text-gradient {
   background-clip: text;
   -webkit-background-clip: text;
@@ -55,9 +85,29 @@ body {
   background-image: linear-gradient(135deg, #FFFFFF 0%, #C4B5FD 50%, #67E8F9 100%);
 }
 
+/* Shimmer for skeleton / loading bars */
+.shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(255,255,255,0.04) 0%,
+    rgba(255,255,255,0.12) 50%,
+    rgba(255,255,255,0.04) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 2.5s linear infinite;
+}
+
+/* Scrollbar utilities */
+.scrollbar-thin::-webkit-scrollbar { width: 5px; }
+.scrollbar-thin::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.02); border-radius: 10px; }
+.scrollbar-thin::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.1); border-radius: 10px; transition: all 0.3s ease; }
+.scrollbar-thin::-webkit-scrollbar-thumb:hover { background: rgba(139, 92, 246, 0.5); }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
